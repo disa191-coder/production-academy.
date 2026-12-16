@@ -265,12 +265,9 @@ textarea.field{resize:vertical;min-height:130px}
 <h1>Производственный калькулятор</h1>
 <p>Расчёт выпуска · рабочее время · контроль простоев</p>
 </header>
-<nav class="app-tabs" aria-label="Разделы приложения">
-<button class="tab-button" type="button" data-tab="calculatorPanel" aria-controls="calculatorPanel" aria-selected="false">Калькулятор</button>
-<button class="tab-button active" type="button" data-tab="scanPanel" aria-controls="scanPanel" aria-selected="true">AI Scan</button>
-</nav>
+
 <main>
-<div class="tab-panel" id="calculatorPanel" hidden>
+<div class="tab-panel active" id="calculatorPanel">
 
 <section class="card">
 <h2>1. Расчёт выпуска продукции</h2>
@@ -282,11 +279,13 @@ textarea.field{resize:vertical;min-height:130px}
 <input class="field" id="rowsPerPallet" type="number" min="1" step="1" value="12" inputmode="numeric">
 <label class="label" for="extraRows">Дополнительные ряды сверх полных палет</label>
 <input class="field" id="extraRows" type="number" min="0" step="1" value="0" inputmode="numeric">
+<label class="label" for="startRows">Ряды, которые оставили тебе в начале смены (0–16)</label>
+<input class="field" id="startRows" type="number" min="0" max="16" step="1" value="0" inputmode="numeric">
 <button class="action" id="calcPalletBtn">Рассчитать выпуск</button>
 <div id="calcResult" class="result" aria-live="polite">
-Заполни количество полных палет и этикеток в одной палете, затем нажми «Рассчитать выпуск».
+Введи начальный остаток, количество полных палет и дополнительные фактически проеханные ряды, затем нажми «Рассчитать выпуск».
 </div>
-<p class="notice">Дополнительные ряды считаются пропорционально: этикетки в полной палете ÷ рядов в полной палете × дополнительные ряды.</p>
+<p class="notice">Формула: полные палеты × рядов в палете + дополнительные фактически проеханные ряды + начальный остаток. Конечный остаток не вводится и не вычитается. Начальный остаток может быть от 0 до 16 рядов.</p>
 </section>
 
 <section class="card">
@@ -323,40 +322,6 @@ textarea.field{resize:vertical;min-height:130px}
 </section>
 
 </div>
-<div class="tab-panel active" id="scanPanel">
-<section class="card">
-<h2>AI Scan — производственный журнал</h2>
-<p class="muted">Сфотографируй журнал. Система поможет распознать записи, посчитать физические палеты и ряды. Перед передачей в калькулятор проверь данные.</p>
-<label class="label">Добавить фотографию журнала</label>
-<div class="grid">
- <div>
-  <label class="label" for="journalPhoto">Выбрать из галереи</label>
-  <input class="field" id="journalPhoto" type="file" accept="image/*">
- </div>
- <div>
-  <label class="label" for="cameraPhoto">Сделать фото камерой</label>
-  <input class="field" id="cameraPhoto" type="file" accept="image/*" capture="environment">
- </div>
-</div>
-<div id="selectedPhotoName" class="result" aria-live="polite">Фото ещё не выбрано.</div>
-<button class="action" id="scanJournalBtn" type="button">Распознать текст на фото</button>
-<div id="scanStatus" class="result" aria-live="polite">Выбери фотографию из галереи или сделай снимок камерой. Рукописные цифры могут распознаться неточно.</div>
-<label class="label" for="scanOcrText">Распознанный текст журнала — для проверки</label>
-<textarea class="field" id="scanOcrText" rows="6" placeholder="Здесь появится текст с фотографии"></textarea>
-<label class="label" for="scanMarginText">Распознавание пометок слева (переходящие остатки)</label>
-<textarea class="field" id="scanMarginText" rows="2" placeholder="Распознанные значения переходящих остатков" readonly></textarea>
-<p class="notice">Сканер отдельно анализирует левое поле фотографии. Сканер ищет числовые пометки в левом поле: верхняя — остаток на начало смены, нижняя — остаток на конец смены. Каждый остаток может составлять от 1 до 16 рядов независимо от количества рядов в полной палете. Обязательно сверь распознавание с фото и при необходимости исправь вручную.</p>
-<div class="grid">
-<div><label class="label" for="scanPalletCount">Количество записей / физических палет</label><input class="field" id="scanPalletCount" type="number" min="0" step="1" value="0"></div>
-<div><label class="label" for="scanJournalRows">Сумма фактических рядов из 4-го столбца</label><input class="field" id="scanJournalRows" type="number" min="0" step="1" value="0"></div>
-<div><label class="label" for="scanStartRows">Остаток рядов на начало смены</label><input class="field" id="scanStartRows" type="number" min="1" max="16" step="1" value="1"></div>
-<div><label class="label" for="scanEndRows">Остаток рядов, оставленный следующей смене</label><input class="field" id="scanEndRows" type="number" min="1" max="16" step="1" value="1"></div>
-</div>
-<button class="action" id="applyScanBtn" type="button">Передать проверенные данные в калькулятор</button>
-<div id="scanResult" class="result" aria-live="polite"></div>
-<p class="notice">Физические палеты считаются отдельно по числу записей. Для расчёта суммируй фактические ряды каждой палеты из 4-го столбца. Третий столбец не учитывается. К сумме рядов по палетам прибавляется начальный остаток и вычитается конечный остаток. Значения остатков не фиксированы: они распознаются заново на каждой фотографии и обязательно проверяются по оригиналу.</p>
-</section>
-</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -366,107 +331,32 @@ function duration(hours){
  return (hours<0?'−':'')+Math.floor(mins/60)+' ч '+(mins%60)+' мин';
 }
 
-function openTab(panelId){
- const target=$(panelId);
- if(!target)return;
- document.querySelectorAll('.tab-button').forEach(b=>{
-  const active=b.dataset.tab===panelId;
-  b.classList.toggle('active',active);
-  b.setAttribute('aria-selected',String(active));
- });
- document.querySelectorAll('.tab-panel').forEach(p=>{
-  const active=p.id===panelId;
-  p.hidden=!active;
-  p.classList.toggle('active',active);
- });
- window.scrollTo({top:0,behavior:'auto'});
-}
-document.querySelector('.app-tabs').addEventListener('click',event=>{
- const button=event.target.closest('.tab-button');
- if(button)openTab(button.dataset.tab);
-});
-let selectedJournalFile=null;
-function setJournalPhoto(input){
- const file=input.files&&input.files[0];
- if(!file)return;
- selectedJournalFile=file;
- $('selectedPhotoName').textContent='Выбрано: '+file.name;
- $('scanStatus').textContent='Фото готово к распознаванию.';
-}
-$('journalPhoto').addEventListener('change',()=>setJournalPhoto($('journalPhoto')));
-$('cameraPhoto').addEventListener('change',()=>setJournalPhoto($('cameraPhoto')));
-async function scanJournal(){
- const file=selectedJournalFile;
- if(!file){alert('Сначала выбери фото из галереи или сделай снимок камерой.');return;}
- const status=$('scanStatus'),btn=$('scanJournalBtn');btn.disabled=true;status.textContent='Загружаю распознавание…';
- try{
-  if(!window.Tesseract){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('Не удалось загрузить распознавание. Проверь интернет.'));document.head.appendChild(s);});}
-  const result=await Tesseract.recognize(file,'rus+eng',{logger:m=>{if(m.status==='recognizing text')status.textContent='Распознавание журнала: '+Math.round((m.progress||0)*100)+'%';}});
-  $('scanOcrText').value=result.data.text||'';
-  // Отдельно вырезаем левое поле: значения переходящих остатков меняются от смены к смене.
-  const bitmap=await createImageBitmap(file);
-  const cropWidth=Math.max(1,Math.floor(bitmap.width*0.28));
-  const scale=3,canvas=document.createElement('canvas');
-  canvas.width=cropWidth*scale;canvas.height=bitmap.height*scale;
-  const ctx=canvas.getContext('2d');
-  ctx.drawImage(bitmap,0,0,cropWidth,bitmap.height,0,0,canvas.width,canvas.height);
-  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
-  for(let i=0;i<pixels.data.length;i+=4){
-   const gray=(pixels.data[i]*0.299+pixels.data[i+1]*0.587+pixels.data[i+2]*0.114);
-   const v=gray>178?255:Math.max(0,gray*0.72);
-   pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=v;
-  }
-  ctx.putImageData(pixels,0,0);
-  const marginResult=await Tesseract.recognize(canvas,'eng+rus',{logger:m=>{if(m.status==='recognizing text')status.textContent='Распознавание пометок слева: '+Math.round((m.progress||0)*100)+'%';},
-   });
-  const marginText=(marginResult.data.text||'').trim();
-  $('scanMarginText').value=marginText||'Не удалось уверенно распознать пометки слева.';
-  // Не ищем конкретные значения (например, 3 или 5): остатки могут быть любыми.
-  // Берём числовые пометки из отдельного левого поля в порядке сверху вниз.
-  const found=[...marginText.matchAll(/(?:^|[^0-9])(\d{1,2})(?:\s*[rрRР])?(?=$|[^0-9])/g)]
-    .map(m=>Number(m[1])).filter(n=>Number.isInteger(n)&&n>=1&&n<=16);
-  if(found.length>=2){
-   $('scanStartRows').value=String(found[0]);
-   $('scanEndRows').value=String(found[found.length-1]);
-   status.textContent='Предложены начальный остаток '+found[0]+' и конечный остаток '+found[found.length-1]+' рядов. Значения не фиксированы — проверь их по фото.';
-  }else{
-   status.textContent='Не удалось уверенно определить обе пометки остатков. Введи их вручную: сканер не подставляет заранее заданные числа.';
-  }
-  if(bitmap.close)bitmap.close();
- }catch(e){status.textContent='Ошибка распознавания: '+e.message;}finally{btn.disabled=false;}
-}
-function applyScanToCalculator(){
- const physical=Number($('scanPalletCount').value),journalRows=Number($('scanJournalRows').value),startRows=Number($('scanStartRows').value),endRows=Number($('scanEndRows').value),rowsPer=Number($('rowsPerPallet').value),perPallet=Number($('perPallet').value);
- if([physical,journalRows,rowsPer,perPallet].some(n=>!Number.isInteger(n)||n<0)||!Number.isInteger(startRows)||!Number.isInteger(endRows)||startRows<1||startRows>16||endRows<1||endRows>16||rowsPer<1||perPallet<1){alert('Проверь поля: начальный и конечный остатки должны быть целыми числами от 1 до 16.');return;}
- const totalRows=journalRows+startRows-endRows;
- if(totalRows<0){alert('Остаток на конец смены не может быть больше суммы рядов по палетам и начального остатка. Проверь значения.');return;}
- const full=Math.floor(totalRows/rowsPer),extra=totalRows%rowsPer;
- $('pallets').value=String(full);$('extraRows').value=String(extra);
- $('qty').value=String(Math.round(totalRows*(perPallet/rowsPer)));
- $('calcResult').innerHTML='Физических палет по журналу: <b>'+fmt(physical)+'</b><br>Ряды по палетам (4-й столбец): <b>'+fmt(journalRows)+'</b><br>Переходящие ряды с начала смены: <b>'+fmt(startRows)+'</b><br>Остаток рядов, оставленный следующей смене: <b>'+fmt(endRows)+'</b><br>Итого за смену: <span class="big">'+fmt(totalRows)+'</span><br>Эквивалент выпуска: <b>'+fmt(full)+'</b> полных палет + <b>'+fmt(extra)+'</b> дополнительных рядов';
- $('timeResult').textContent='Данные переданы. Перейди в расчёт времени, когда будешь готов.';$('scanResult').innerHTML='Готово: физических палет — <b>'+fmt(physical)+'</b>; выпуск за смену — <b>'+fmt(totalRows)+'</b> рядов.';
- openTab('calculatorPanel');
-}
-
 function calculateOutput(){
  const pallets=Number($('pallets').value);
  const perPallet=Number($('perPallet').value);
  const rowsPerPallet=Number($('rowsPerPallet').value);
  const extraRows=Number($('extraRows').value);
+ const startRows=Number($('startRows').value);
  if(!Number.isInteger(pallets)||pallets<0||!Number.isInteger(perPallet)||perPallet<=0||
-    !Number.isInteger(rowsPerPallet)||rowsPerPallet<=0||!Number.isInteger(extraRows)||extraRows<0){
-  alert('Проверь данные: палеты и этикетки должны быть целыми неотрицательными числами, количество этикеток в палете — больше нуля.');
+    !Number.isInteger(rowsPerPallet)||rowsPerPallet<=0||!Number.isInteger(extraRows)||extraRows<0||
+    !Number.isInteger(startRows)||startRows<0||startRows>16){
+  alert('Проверь данные: палеты и дополнительные ряды должны быть целыми неотрицательными числами; начальный остаток — от 0 до 16.');
   return;
  }
+ const palletRows=pallets*rowsPerPallet+extraRows;
+ const totalRows=palletRows+startRows;
+ if(totalRows<0){alert('Итоговое количество рядов не может быть отрицательным. Проверь введённые значения.');return;}
  const labelsPerRow=perPallet/rowsPerPallet;
- const extraLabels=labelsPerRow*extraRows;
- const total=Math.round(pallets*perPallet+extraLabels);
+ const total=Math.round(totalRows*labelsPerRow);
+ const equivalentFull=Math.floor(totalRows/rowsPerPallet);
+ const equivalentExtra=totalRows%rowsPerPallet;
  $('qty').value=String(total);
  $('calcResult').innerHTML=
-  `Полные палеты: <b>${fmt(pallets)}</b> × ${fmt(perPallet)} = ${fmt(pallets*perPallet)}<br>`+
-  `Дополнительные ряды: <b>${fmt(extraRows)}</b> × ${fmt(labelsPerRow)} = ${fmt(extraLabels)}<br>`+
-  `Общий выпуск: <span class="big">${fmt(total)}</span> этикеток<br>`+
-  `<span class="notice">Общий выпуск автоматически перенесён в раздел «Время работы и простой».</span>`;
+  `Ряды по палетам: <b>${fmt(pallets)}</b> × ${fmt(rowsPerPallet)} + <b>${fmt(extraRows)}</b> = ${fmt(palletRows)}<br>`+
+  `Начальный остаток: <b>+${fmt(startRows)}</b> рядов<br>`+
+  `Выпуск за смену: <span class="big">${fmt(totalRows)}</span> рядов<br>`+
+  `Эквивалент выпуска: <b>${fmt(total)}</b> этикеток<br>`+
+  `Эквивалент палет: <b>${fmt(equivalentFull)}</b> полных палет + <b>${fmt(equivalentExtra)}</b> рядов`;
  $('timeResult').textContent='Выпуск перенесён. Нажми «Рассчитать время», чтобы получить время работы и простой.';
 }
 function calculateTime(){
@@ -551,8 +441,6 @@ function copyReport(){
  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(report).then(()=>alert('Отчёт скопирован.')).catch(()=>prompt('Скопируй отчёт:',report));
  else prompt('Скопируй отчёт:',report);
 }
-$('scanJournalBtn').addEventListener('click',scanJournal);
-$('applyScanBtn').addEventListener('click',applyScanToCalculator);
 $('calcPalletBtn').addEventListener('click',calculateOutput);
 $('calcTimeBtn').addEventListener('click',calculateTime);
 $('addDowntimeBtn').addEventListener('click',addDowntime);
