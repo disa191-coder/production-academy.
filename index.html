@@ -4,201 +4,346 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101722">
+<meta name="theme-color" content="#100d1c">
 <title>Производственный калькулятор</title>
 <style>
-:root{--bg:#0d1420;--panel:#172233;--panel2:#1d2b40;--text:#edf3fb;--muted:#9aabc0;--accent:#69a7ff;--green:#57c99a;--red:#ff7777;--line:#2a3a50}
+:root{
+ --bg:#100d1c;
+ --panel:rgba(35,28,58,.58);
+ --panel-strong:rgba(45,35,75,.76);
+ --field:rgba(24,20,42,.58);
+ --text:#f2efff;
+ --muted:#aaa2c8;
+ --accent:#a78bfa;
+ --accent-strong:#8b5cf6;
+ --green:#55d6a5;
+ --red:#ff718c;
+ --line:rgba(191,169,255,.22);
+ --shadow:0 18px 50px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{padding:24px 18px 16px;background:linear-gradient(145deg,#17263b,#101722);border-bottom:1px solid var(--line)}
-h1{font-size:25px;margin:0 0 5px}
-header p{margin:0;color:var(--muted);font-size:14px}
-main{max-width:760px;margin:auto;padding:16px 14px 50px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
-h2{font-size:19px;margin:0 0 8px}
+html{scroll-behavior:smooth}
+body{
+ margin:0;color:var(--text);
+ font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+ background:
+  radial-gradient(ellipse at 14% 0%,rgba(124,58,237,.27),transparent 34%),
+  radial-gradient(ellipse at 88% 15%,rgba(34,211,238,.12),transparent 30%),
+  radial-gradient(ellipse at 55% 100%,rgba(168,85,247,.13),transparent 42%),
+  linear-gradient(145deg,#100d1c 0%,#171128 48%,#100e20 100%);
+ background-attachment:fixed;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;
+ background-image:linear-gradient(rgba(185,165,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(185,165,255,.09) 1px,transparent 1px);
+ background-size:42px 42px;
+ mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+header{
+ position:relative;overflow:hidden;padding:32px 18px 28px;
+ background:linear-gradient(120deg,rgba(33,24,57,.76),rgba(22,20,42,.58));
+ border-bottom:1px solid rgba(192,168,255,.22);
+ box-shadow:0 10px 38px rgba(0,0,0,.18);
+ backdrop-filter:blur(28px) saturate(155%);
+ -webkit-backdrop-filter:blur(28px) saturate(155%);
+}
+header:before{
+ content:"";position:absolute;width:280px;height:280px;right:-80px;top:-180px;
+ border-radius:50%;background:rgba(139,92,246,.32);filter:blur(28px)
+}
+header:after{
+ content:"";position:absolute;right:9%;bottom:-1px;width:34%;height:1px;
+ background:linear-gradient(90deg,transparent,#a78bfa,#22d3ee,transparent);
+ box-shadow:0 0 16px rgba(167,139,250,.8)
+}
+header .brand{
+ position:relative;max-width:760px;margin:0 auto 13px;padding-left:44px;
+ color:#f3edff;font-size:clamp(20px,5vw,29px);line-height:1.1;
+ letter-spacing:.075em;font-weight:850;text-transform:uppercase
+}
+header .brand:before{
+ content:"✳";position:absolute;left:0;top:-7px;width:32px;height:32px;
+ display:grid;place-items:center;border-radius:11px;color:#fff;font-size:20px;
+ background:linear-gradient(145deg,#c4b5fd,#7c3aed 58%,#22d3ee);
+ box-shadow:0 0 22px rgba(139,92,246,.45),inset 0 1px 0 rgba(255,255,255,.45)
+}
+header h1{position:relative;max-width:760px;margin:0 auto 6px;padding-left:44px;color:#d9ceff;font-size:clamp(15px,3.5vw,19px);line-height:1.2;letter-spacing:.01em;font-weight:750}
+header p{position:relative;max-width:760px;margin:0 auto;padding-left:44px;color:#aaa2c8;font-size:13px;font-weight:550;letter-spacing:.02em}
+main{max-width:780px;margin:auto;padding:20px 14px 54px}
+.card{
+ position:relative;background:var(--panel);border:1px solid var(--line);
+ border-radius:22px;padding:21px;margin:15px 0;
+ box-shadow:var(--shadow);backdrop-filter:blur(24px) saturate(150%);
+ -webkit-backdrop-filter:blur(24px) saturate(150%);overflow:hidden
+}
+.card:before{
+ content:"";position:absolute;left:0;right:0;top:0;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(196,181,253,.7),rgba(34,211,238,.42),transparent)
+}
+h2{display:flex;align-items:center;gap:11px;margin:0 0 15px;color:#f0eaff;font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.3px}
+h2:before{
+ content:"✧";width:36px;height:36px;flex:none;display:grid;place-items:center;
+ border-radius:12px;color:#d9c8ff;font-size:22px;font-weight:700;
+ background:linear-gradient(145deg,rgba(167,139,250,.24),rgba(34,211,238,.10));
+ border:1px solid rgba(196,181,253,.25);box-shadow:0 0 18px rgba(139,92,246,.12)
+}
+.card:nth-of-type(2) h2:before{content:"◷"}
+.card:nth-of-type(3) h2:before{content:"⌁"}
 .muted,.notice{color:var(--muted)}
-.notice{font-size:13px;margin:8px 0}
-.label{display:block;color:var(--muted);font-size:14px;margin-top:12px}
-.field{width:100%;padding:13px;border-radius:10px;background:#0f1927;border:1px solid var(--line);color:var(--text);font:inherit;margin:5px 0 2px;min-height:50px}
-button{font:inherit;cursor:pointer}
-.action,.secondary,.remove{border-radius:10px;padding:11px 14px;font-weight:700}
-.action{background:var(--accent);color:#071321;border:0;margin-top:12px}
-.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-.remove{background:#3a2229;color:#ffd9df;border:1px solid #633640;padding:6px 9px}
-.result{padding:13px;border-radius:11px;background:var(--panel2);margin-top:12px;line-height:1.8}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dt-entry{padding:10px 0;border-bottom:1px solid var(--line)}
+.muted{font-size:14px;margin:0 0 12px}
+.notice{font-size:12px;line-height:1.55;margin:12px 0 0}
+.label{display:block;color:#bcb2db;font-size:13px;font-weight:700;margin:14px 0 6px;letter-spacing:.01em}
+.field{
+ display:block;width:100%;min-height:50px;padding:12px 14px;border-radius:13px;
+ background:var(--field);border:1px solid rgba(190,169,255,.2);
+ color:var(--text);font:inherit;font-size:16px;margin:0;outline:none;
+ box-shadow:inset 0 1px 4px rgba(0,0,0,.18),0 0 0 1px rgba(255,255,255,.015);
+ transition:border-color .16s,box-shadow .16s,background .16s
+}
+.field:focus{border-color:rgba(167,139,250,.82);background:rgba(37,29,61,.86);box-shadow:0 0 0 4px rgba(139,92,246,.16),0 0 18px rgba(139,92,246,.12)}
+.field[readonly]{background:rgba(104,75,165,.18);color:#c4b5fd;font-weight:800}
+button{font:inherit;cursor:pointer;transition:transform .15s,filter .15s,background .15s,box-shadow .15s}
+button:active{transform:scale(.985)}
+.action,.secondary,.remove{border-radius:13px;padding:12px 16px;font-weight:750;letter-spacing:.01em}
+.action{
+ background:linear-gradient(105deg,#7c3aed,#8b5cf6 55%,#536dfe);color:#fff;
+ border:1px solid rgba(221,214,254,.24);margin-top:15px;
+ box-shadow:0 7px 22px rgba(124,58,237,.28),inset 0 1px 0 rgba(255,255,255,.2)
+}
+.action:hover{filter:brightness(1.12);box-shadow:0 9px 26px rgba(124,58,237,.38),0 0 18px rgba(34,211,238,.10)}
+.secondary{background:rgba(255,255,255,.055);color:#e8e1ff;border:1px solid rgba(196,181,253,.22);box-shadow:0 4px 12px rgba(0,0,0,.10)}
+.secondary:hover{background:rgba(167,139,250,.12)}
+.remove{background:rgba(167,139,250,.10);color:#c4b5fd;border:1px solid rgba(167,139,250,.22);padding:7px 10px;font-size:12px;margin-top:7px}
+.result{
+ padding:16px;border-radius:16px;background:rgba(24,20,43,.62);
+ border:1px solid rgba(190,169,255,.20);border-left:3px solid var(--accent);
+ margin-top:14px;line-height:1.85;overflow-wrap:anywhere;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045)
+}
+.result:empty{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dt-entry{padding:12px 0;border-bottom:1px solid rgba(190,169,255,.13)}
 .dt-entry:last-child{border:0}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.big{font-size:22px;font-weight:750}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.row button{flex:1}
+.big{display:inline-block;color:#c4b5fd;font-size:clamp(22px,5vw,28px);font-weight:850;letter-spacing:-.5px;line-height:1.25;margin:3px 0;text-shadow:0 0 18px rgba(167,139,250,.22)}
 .good{color:var(--green)}
-.bad{color:var(--red)}
-@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.bad{color:var(--red);font-weight:750}
+input[type=number]{font-variant-numeric:tabular-nums}
+select.field{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#b7a7df 50%),linear-gradient(135deg,#b7a7df 50%,transparent 50%);background-position:calc(100% - 18px) 22px,calc(100% - 13px) 22px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+ .card,header{background:rgba(35,28,58,.96)}
+}
+@media(max-width:520px){
+ header{padding:27px 16px 23px}
+ header .brand{padding-left:42px;font-size:clamp(18px,5vw,24px);letter-spacing:.045em}
+ header h1{padding-left:42px;font-size:16px}
+ header p{padding-left:42px;font-size:11px}
+ main{padding:12px 10px 40px}
+ .card{padding:18px 15px 17px;border-radius:20px}
+ .grid{grid-template-columns:1fr;gap:5px}
+ .action{width:100%}
+ .row{display:grid;grid-template-columns:1fr}
+ .row button{width:100%}
+}
+</style>
+
+<style>
+/* AI Violet — финальная полировка */
+:root{
+ --glow-violet:rgba(139,92,246,.24);
+ --glow-cyan:rgba(34,211,238,.16);
+}
+body{isolation:isolate}
+body:after{
+ content:"";position:fixed;z-index:-1;pointer-events:none;
+ width:360px;height:360px;left:-180px;bottom:2%;
+ border-radius:50%;background:rgba(124,58,237,.13);
+ filter:blur(75px);animation:ambientDrift 18s ease-in-out infinite alternate;
+}
+@keyframes ambientDrift{
+ from{transform:translate3d(0,0,0) scale(.9)}
+ to{transform:translate3d(90px,-55px,0) scale(1.18)}
+}
+@keyframes riseIn{
+ from{opacity:0;transform:translateY(12px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes softPulse{
+ 0%,100%{box-shadow:0 0 0 rgba(139,92,246,0)}
+ 50%{box-shadow:0 0 22px rgba(139,92,246,.12)}
+}
+header .brand{text-shadow:0 0 24px rgba(196,181,253,.12)}
+header p:after{
+ content:"SYSTEM READY";
+ display:inline-flex;align-items:center;gap:7px;
+ margin-left:12px;padding:3px 8px;border-radius:999px;
+ color:#b9f5e3;font-size:9px;letter-spacing:.13em;font-weight:800;
+ vertical-align:2px;background:rgba(85,214,165,.09);
+ border:1px solid rgba(85,214,165,.22);
+}
+header p:before{
+ content:"";display:inline-block;width:6px;height:6px;margin-right:6px;
+ border-radius:50%;background:#55d6a5;box-shadow:0 0 10px rgba(85,214,165,.8);
+ vertical-align:1px;
+}
+.card{
+ animation:riseIn .55s both;
+ transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease;
+}
+.card:nth-of-type(2){animation-delay:.07s}
+.card:nth-of-type(3){animation-delay:.14s}
+.card:hover{
+ transform:translateY(-2px);
+ border-color:rgba(196,181,253,.34);
+ box-shadow:0 22px 58px rgba(0,0,0,.32),0 0 26px rgba(139,92,246,.075),inset 0 1px 0 rgba(255,255,255,.09);
+}
+h2:before{transition:transform .25s ease,box-shadow .25s ease}
+.card:hover h2:before{
+ transform:translateY(-1px) rotate(-4deg);
+ box-shadow:0 0 22px rgba(139,92,246,.22),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.field{transition:border-color .18s ease,box-shadow .18s ease,background .18s ease,transform .18s ease}
+.field:focus{transform:translateY(-1px)}
+.action,.secondary,.remove{position:relative;overflow:hidden}
+.action:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.16) 48%,transparent 72%);
+ transform:translateX(-130%);transition:transform .6s ease;
+}
+.action:hover:before{transform:translateX(130%)}
+.action:focus-visible,.secondary:focus-visible,.remove:focus-visible{
+ outline:3px solid rgba(34,211,238,.55);outline-offset:3px;
+}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.result{
+ animation:riseIn .28s ease both;
+ transition:border-color .2s ease,box-shadow .2s ease;
+}
+.result:not(:empty){animation:riseIn .3s ease both}
+.big{text-shadow:0 0 18px rgba(167,139,250,.28),0 0 34px rgba(34,211,238,.10)}
+#calcPalletBtn:before{content:"✧";margin-right:9px}
+#calcTimeBtn:before{content:"◷";margin-right:9px}
+#addDowntimeBtn:before{content:"＋";margin-right:9px}
+#clearDowntimesBtn:before{content:"⌫";margin-right:8px}
+#copyReportBtn:before{content:"▣";margin-right:8px}
+select.field option{background:#211a35;color:#f2efff}
+::selection{background:rgba(139,92,246,.38);color:#fff}
+@media(hover:none){
+ .card:hover{transform:none}
+ .card:hover h2:before{transform:none}
+}
+@media(max-width:520px){
+ header p:after{margin:7px 0 0 0;display:table}
+ .card:hover{transform:none}
+ .action:before{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;animation-duration:.01ms!important;
+  animation-iteration-count:1!important;transition-duration:.01ms!important
+ }
+ body:after{display:none}
+}
 </style>
 </head>
 <body>
-
 <header>
+<div class="brand">ANIMA INFINITA GROUP</div>
 <h1>Производственный калькулятор</h1>
-<p>Выпуск, брак, время работы и учёт простоев</p>
+<p>Расчёт выпуска · рабочее время · контроль простоев</p>
 </header>
-
 <main>
 
 <section class="card">
 <h2>1. Расчёт выпуска продукции</h2>
-
 <label class="label" for="pallets">Количество полных палет за смену</label>
 <input class="field" id="pallets" type="number" min="0" step="1" value="0" inputmode="numeric">
-
 <label class="label" for="perPallet">Этикеток в одной полной палете</label>
 <input class="field" id="perPallet" type="number" min="1" step="1" value="92000" inputmode="numeric">
-
 <label class="label" for="rowsPerPallet">Рядов в одной полной палете</label>
 <input class="field" id="rowsPerPallet" type="number" min="1" step="1" value="12" inputmode="numeric">
-
 <label class="label" for="extraRows">Дополнительные ряды сверх полных палет</label>
 <input class="field" id="extraRows" type="number" min="0" step="1" value="0" inputmode="numeric">
-
 <button class="action" id="calcPalletBtn">Рассчитать выпуск</button>
-
 <div id="calcResult" class="result" aria-live="polite">
 Заполни количество полных палет и этикеток в одной палете, затем нажми «Рассчитать выпуск».
 </div>
-
-<p class="notice">
-Дополнительные ряды считаются пропорционально: этикетки в полной палете ÷ рядов в полной палете × дополнительные ряды.
-</p>
+<p class="notice">Дополнительные ряды считаются пропорционально: этикетки в полной палете ÷ рядов в полной палете × дополнительные ряды.</p>
 </section>
 
 <section class="card">
 <h2>2. Время работы и простой</h2>
-
 <label class="label" for="qty">Общий выпуск, этикеток</label>
 <input class="field" id="qty" type="number" min="0" step="1" value="0" readonly>
-
 <div class="grid">
-<div>
-<label class="label" for="speed">Скорость, этикеток/час</label>
-<input class="field" id="speed" type="number" min="1" step="1" value="70000" inputmode="numeric">
+<div><label class="label" for="speed">Скорость, этикеток/час</label><input class="field" id="speed" type="number" min="1" step="1" value="70000" inputmode="numeric"></div>
+<div><label class="label" for="shift">Длительность смены, часов</label><input class="field" id="shift" type="number" min="0" max="24" step="0.25" value="12" inputmode="decimal"></div>
 </div>
-<div>
-<label class="label" for="shift">Длительность смены, часов</label>
-<input class="field" id="shift" type="number" min="0" max="24" step="0.25" value="12" inputmode="decimal">
-</div>
-</div>
-
 <button class="action" id="calcTimeBtn">Рассчитать время</button>
-
-<div id="timeResult" class="result" aria-live="polite">
-После расчёта выпуска общий объём автоматически появится в поле выше.
-</div>
-
-<p class="notice">
-Время работы = общий выпуск ÷ скорость, затем округление вниз до ближайших 15 минут. Простой = длительность смены минус округлённое время работы.
-</p>
+<div id="timeResult" class="result" aria-live="polite">После расчёта выпуска общий объём автоматически появится в поле выше.</div>
+<p class="notice">Время работы = общий выпуск ÷ скорость, затем округление вниз до ближайших 15 минут. Простой = длительность смены минус округлённое время работы.</p>
 </section>
 
 <section class="card">
 <h2>3. Учёт простоев</h2>
-
 <p class="muted">Добавляй только фактические причины и длительность каждого простоя.</p>
-
 <div class="grid">
-<div>
-<label class="label" for="downtimeCode">Код и причина остановки</label>
-<select class="field" id="downtimeCode"></select>
+<div><label class="label" for="downtimeCode">Код и причина остановки</label><select class="field" id="downtimeCode"></select></div>
+<div><label class="label" for="downtimePreset">Описание</label><select class="field" id="downtimePreset"></select></div>
+<div><label class="label" for="dtHours">Часы</label><input class="field" id="dtHours" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+<div><label class="label" for="dtMinutes">Минуты</label><input class="field" id="dtMinutes" type="number" min="0" max="59" step="1" value="30" inputmode="numeric"></div>
 </div>
-<div>
-<label class="label" for="downtimePreset">Описание</label>
-<select class="field" id="downtimePreset"></select>
-</div>
-<div>
-<label class="label" for="dtHours">Часы</label>
-<input class="field" id="dtHours" type="number" min="0" step="1" value="0" inputmode="numeric">
-</div>
-<div>
-<label class="label" for="dtMinutes">Минуты</label>
-<input class="field" id="dtMinutes" type="number" min="0" max="59" step="1" value="30" inputmode="numeric">
-</div>
-</div>
-
 <label class="label" for="dtNote">Уточнение (необязательно)</label>
 <input class="field" id="dtNote" placeholder="Например: корректировка положения материала">
-
 <button class="action" id="addDowntimeBtn">Добавить простой</button>
-
 <div id="downtimeList" class="result" hidden></div>
-
 <div class="row">
 <button class="secondary" id="clearDowntimesBtn">Очистить список</button>
 <button class="action" id="copyReportBtn">Скопировать отчёт</button>
 </div>
-
 <div id="downtimeSummary" class="result" hidden></div>
 </section>
 
 </main>
-
 <script>
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('ru-RU');
-
 function duration(hours){
  const mins=Math.round(Math.abs(hours)*60);
  return (hours<0?'−':'')+Math.floor(mins/60)+' ч '+(mins%60)+' мин';
 }
-
-// 1. РАСЧЁТ ВЫПУСКА
 function calculateOutput(){
  const pallets=Number($('pallets').value);
  const perPallet=Number($('perPallet').value);
  const rowsPerPallet=Number($('rowsPerPallet').value);
  const extraRows=Number($('extraRows').value);
-
- if(!Number.isInteger(pallets)||pallets<0||
-    !Number.isInteger(perPallet)||perPallet<=0||
-    !Number.isInteger(rowsPerPallet)||rowsPerPallet<=0||
-    !Number.isInteger(extraRows)||extraRows<0){
+ if(!Number.isInteger(pallets)||pallets<0||!Number.isInteger(perPallet)||perPallet<=0||
+    !Number.isInteger(rowsPerPallet)||rowsPerPallet<=0||!Number.isInteger(extraRows)||extraRows<0){
   alert('Проверь данные: палеты и этикетки должны быть целыми неотрицательными числами, количество этикеток в палете — больше нуля.');
   return;
  }
-
  const labelsPerRow=perPallet/rowsPerPallet;
  const extraLabels=labelsPerRow*extraRows;
  const total=Math.round(pallets*perPallet+extraLabels);
-
  $('qty').value=String(total);
-
  $('calcResult').innerHTML=
   `Полные палеты: <b>${fmt(pallets)}</b> × ${fmt(perPallet)} = ${fmt(pallets*perPallet)}<br>`+
   `Дополнительные ряды: <b>${fmt(extraRows)}</b> × ${fmt(labelsPerRow)} = ${fmt(extraLabels)}<br>`+
   `Общий выпуск: <span class="big">${fmt(total)}</span> этикеток<br>`+
   `<span class="notice">Общий выпуск автоматически перенесён в раздел «Время работы и простой».</span>`;
-
  $('timeResult').textContent='Выпуск перенесён. Нажми «Рассчитать время», чтобы получить время работы и простой.';
 }
-
-// 2. РАСЧЁТ ВРЕМЕНИ И ПРОСТОЯ
 function calculateTime(){
- const q=Number($('qty').value);
- const speed=Number($('speed').value);
- const shift=Number($('shift').value);
-
- if(!Number.isFinite(q)||q<0||
-    !Number.isFinite(speed)||speed<=0||
+ const q=Number($('qty').value),speed=Number($('speed').value),shift=Number($('shift').value);
+ if(!Number.isFinite(q)||q<0||!Number.isFinite(speed)||speed<=0||
     !Number.isFinite(shift)||shift<0||shift>24){
-  alert('Проверь общий выпуск, скорость и длительность смены.');
-  return;
+  alert('Проверь общий выпуск, скорость и длительность смены.');return;
  }
 
- // Сначала рассчитываем фактическое время работы.
+ // Сначала рассчитываем время работы, затем округляем его вниз до 15 минут.
  const actualWork=q/speed;
-
- // Округляем время работы вниз до ближайших 15 минут.
  const work=Math.floor(actualWork*4+1e-9)/4;
-
- // Простой — остаток до конца смены.
  const down=shift-work;
 
  $('timeResult').innerHTML=
@@ -206,196 +351,77 @@ function calculateTime(){
   `Время до округления: <b>${duration(actualWork)}</b><br>`+
   `Время работы после округления вниз до 15 минут: <b>${duration(work)}</b><br>`+
   `Время простоя, которое нужно расписать: <span class="big">${duration(down)}</span>`+
-  (down<0
-   ? '<br><span class="bad">Выпуск выше расчётной производительности за указанную смену. Проверь скорость, выпуск и длительность смены.</span>'
-   : '');
+  (down<0?'<br><span class="bad">Выпуск выше расчётной производительности за указанную смену. Проверь скорость, выпуск и длительность смены.</span>':'');
 }
-
-// 3. СПРАВОЧНИК ПРОСТОЕВ
 const downtimeCodes=[
-["244","Замена инструмента / смена версии"],
-["245","Окончательная настройка / подготовка к запуску"],
-["1","Продукция"],
-["21","Проблема подачи"],
-["22","Проблема ремня подачи"],
-["23","Проблема датчика на входе"],
-["31","Проблема камеры"],
-["32","Чистка камер / зеркал / вакуумного стола"],
-["41","Проблемы удаления брака"],
-["51","Проблемы на выходе готовой продукции"],
-["52","Проблемы на выходе брака"],
-["53","Проблемы штабелёра"],
-["54","Проблема ремня перед узлом удаления брака"],
-["55","Проблема ремня узла удаления брака"],
-["56","Проблема ремня на выходе готовой продукции"],
-["71","Проблема с запуском программы"],
-["72","Проблема применения старой маски"],
-["73","Корректировка модели"],
-["110","Плановое техническое обслуживание"],
-["111","Установка нового оборудования"],
-["112","Остановка из-за небезопасного состояния"],
-["113","Ожидание специалиста ТО"],
-["114","5S"],
-["120","Поломка / аварийный ремонт механики"],
-["130","Поломка / аварийный ремонт электрики / электроники"],
-["131","Отсутствие тока"],
-["151","Проблема с вакуумной помпой"],
-["152","Проблема с компрессором"],
-["181","Запланированный простой машины / нерабочая смена"],
-["184","Техническое обслуживание на выходных"],
-["191","Начало и конец недели"],
-["192","Чистка машины"],
-["210","Внутренний простой / организационные причины"],
-["211","Перерыв в работе персонала"],
-["212","Внутреннее обучение / собрание"],
-["213","Нет работы"],
-["214","Нет рабочих"],
-["215","Нет документов"],
-["231","Внутренние тесты"],
-["232","Внешние тесты / согласование с клиентом"]
+["244","Замена инструмента / смена версии"],["245","Окончательная настройка / подготовка к запуску"],["1","Продукция"],
+["21","Проблема подачи"],["22","Проблема ремня подачи"],["23","Проблема датчика на входе"],
+["31","Проблема камеры"],["32","Чистка камер / зеркал / вакуумного стола"],["41","Проблемы удаления брака"],
+["51","Проблемы на выходе готовой продукции"],["52","Проблемы на выходе брака"],["53","Проблемы штабелёра"],
+["54","Проблема ремня перед узлом удаления брака"],["55","Проблема ремня узла удаления брака"],["56","Проблема ремня на выходе готовой продукции"],
+["71","Проблема с запуском программы"],["72","Проблема применения старой маски"],["73","Корректировка модели"],
+["110","Плановое техническое обслуживание"],["111","Установка нового оборудования"],["112","Остановка из-за небезопасного состояния"],
+["113","Ожидание специалиста ТО"],["114","5S"],["120","Поломка / аварийный ремонт механики"],
+["130","Поломка / аварийный ремонт электрики / электроники"],["131","Отсутствие тока"],["151","Проблема с вакуумной помпой"],
+["152","Проблема с компрессором"],["181","Запланированный простой машины / нерабочая смена"],
+["184","Техническое обслуживание на выходных"],["191","Начало и конец недели"],["192","Чистка машины"],
+["210","Внутренний простой / организационные причины"],["211","Перерыв в работе персонала"],["212","Внутреннее обучение / собрание"],
+["213","Нет работы"],["214","Нет рабочих"],["215","Нет документов"],["231","Внутренние тесты"],["232","Внешние тесты / согласование с клиентом"]
 ];
-
 const downtimePresets={
-"244":["Замена инструмента или версии инструмента"],
-"245":["Окончательная настройка оборудования перед запуском"],
-"1":["Работа с продукцией"],
-"21":["Устранение проблемы подачи продукции","Регулировка подачи"],
-"22":["Проверка и устранение проблемы ремня подачи","Корректировка положения / натяжения ремня"],
-"23":["Проверка входного датчика","Очистка / настройка датчика"],
-"31":["Диагностика проблемы камеры","Проверка подключения и работы камеры"],
-"32":["Очистка камер, зеркал или вакуумного стола"],
-"41":["Устранение проблемы удаления брака","Проверка узла удаления брака"],
-"51":["Устранение проблемы на выходе готовой продукции"],
-"52":["Устранение проблемы на выходе брака"],
-"53":["Устранение проблемы штабелёра"],
-"54":["Проверка и устранение проблемы ремня перед узлом удаления брака"],
-"55":["Проверка и устранение проблемы ремня узла удаления брака"],
-"56":["Проверка и устранение проблемы выходного ремня готовой продукции"],
-"71":["Устранение проблемы запуска программы"],
-"72":["Замена / исправление старой маски"],
-"73":["Корректировка модели"],
-"110":["Плановое техническое обслуживание"],
-"111":["Установка нового оборудования"],
-"112":["Остановка оборудования для обеспечения безопасного состояния"],
-"113":["Ожидание специалиста технического обслуживания"],
-"114":["Выполнение мероприятий 5S"],
-"120":["Аварийный ремонт механической части"],
-"130":["Аварийный ремонт электрической / электронной части"],
-"131":["Восстановление электропитания"],
-"151":["Диагностика вакуумной помпы"],
-"152":["Диагностика компрессора"],
-"181":["Запланированный простой оборудования"],
-"184":["Техническое обслуживание в выходной день"],
-"191":["Начало / окончание недели"],
-"192":["Чистка машины"],
-"210":["Внутренний организационный простой"],
-"211":["Перерыв персонала"],
-"212":["Внутреннее обучение / производственное собрание"],
-"213":["Ожидание производственного задания"],
-"214":["Отсутствие работников"],
-"215":["Ожидание документации"],
-"231":["Проведение внутренних тестов"],
+"244":["Замена инструмента или версии инструмента"],"245":["Окончательная настройка оборудования перед запуском"],"1":["Работа с продукцией"],
+"21":["Устранение проблемы подачи продукции","Регулировка подачи"],"22":["Проверка и устранение проблемы ремня подачи","Корректировка положения / натяжения ремня"],
+"23":["Проверка входного датчика","Очистка / настройка датчика"],"31":["Диагностика проблемы камеры","Проверка подключения и работы камеры"],
+"32":["Очистка камер, зеркал или вакуумного стола"],"41":["Устранение проблемы удаления брака","Проверка узла удаления брака"],
+"51":["Устранение проблемы на выходе готовой продукции"],"52":["Устранение проблемы на выходе брака"],"53":["Устранение проблемы штабелёра"],
+"54":["Проверка и устранение проблемы ремня перед узлом удаления брака"],"55":["Проверка и устранение проблемы ремня узла удаления брака"],
+"56":["Проверка и устранение проблемы выходного ремня готовой продукции"],"71":["Устранение проблемы запуска программы"],
+"72":["Замена / исправление старой маски"],"73":["Корректировка модели"],"110":["Плановое техническое обслуживание"],
+"111":["Установка нового оборудования"],"112":["Остановка оборудования для обеспечения безопасного состояния"],
+"113":["Ожидание специалиста технического обслуживания"],"114":["Выполнение мероприятий 5S"],"120":["Аварийный ремонт механической части"],
+"130":["Аварийный ремонт электрической / электронной части"],"131":["Восстановление электропитания"],"151":["Диагностика вакуумной помпы"],
+"152":["Диагностика компрессора"],"181":["Запланированный простой оборудования"],"184":["Техническое обслуживание в выходной день"],
+"191":["Начало / окончание недели"],"192":["Чистка машины"],"210":["Внутренний организационный простой"],
+"211":["Перерыв персонала"],"212":["Внутреннее обучение / производственное собрание"],"213":["Ожидание производственного задания"],
+"214":["Отсутствие работников"],"215":["Ожидание документации"],"231":["Проведение внутренних тестов"],
 "232":["Проведение внешних тестов / согласование с клиентом"]
 };
-
 let downtimes=[];
-
 function updatePresets(){
- const code=$('downtimeCode').value;
- const items=downtimePresets[code]||['Остановка оборудования по указанной причине'];
+ const code=$('downtimeCode').value,items=downtimePresets[code]||['Остановка оборудования по указанной причине'];
  $('downtimePreset').innerHTML=items.map(x=>`<option>${x}</option>`).join('');
 }
-
 function addDowntime(){
- const code=$('downtimeCode').value;
- const item=downtimeCodes.find(x=>x[0]===code);
- const h=Number($('dtHours').value);
- const m=Number($('dtMinutes').value);
-
- if(!Number.isInteger(h)||!Number.isInteger(m)||
-    h<0||m<0||m>59||(h===0&&m===0)){
-  alert('Укажи длительность простоя больше нуля. Минуты — от 0 до 59.');
-  return;
+ const code=$('downtimeCode').value,item=downtimeCodes.find(x=>x[0]===code);
+ const h=Number($('dtHours').value),m=Number($('dtMinutes').value);
+ if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||m<0||m>59||(h===0&&m===0)){
+  alert('Укажи длительность простоя больше нуля. Минуты — от 0 до 59.');return;
  }
-
  const note=$('dtNote').value.trim();
-
- downtimes.push({
-  code,
-  label:item[1],
-  description:$('downtimePreset').value+(note?'. Уточнение: '+note:''),
-  minutes:h*60+m
- });
-
- $('dtNote').value='';
- renderDowntimes();
+ downtimes.push({code,label:item[1],description:$('downtimePreset').value+(note?'. Уточнение: '+note:''),minutes:h*60+m});
+ $('dtNote').value='';renderDowntimes();
 }
-
 function renderDowntimes(){
- const box=$('downtimeList');
- box.hidden=downtimes.length===0;
-
- box.innerHTML=downtimes.map((d,i)=>
-  `<div class="dt-entry">
-   <b>${d.code} — ${d.label}</b><br>
-   ${d.description}<br>
-   <span class="muted">Время: ${duration(d.minutes/60)}</span>
-   <button class="remove" data-remove="${i}">Удалить</button>
-  </div>`
- ).join('');
-
- const total=downtimes.reduce((s,d)=>s+d.minutes,0);
- const summary=$('downtimeSummary');
-
+ const box=$('downtimeList');box.hidden=downtimes.length===0;
+ box.innerHTML=downtimes.map((d,i)=>`<div class="dt-entry"><b>${d.code} — ${d.label}</b><br>${d.description}<br><span class="muted">Время: ${duration(d.minutes/60)}</span> <button class="remove" data-remove="${i}">Удалить</button></div>`).join('');
+ const total=downtimes.reduce((s,d)=>s+d.minutes,0),summary=$('downtimeSummary');
  summary.hidden=downtimes.length===0;
- summary.innerHTML=
-  `Всего записей: <b>${downtimes.length}</b><br>`+
-  `Общее время простоя: <b>${duration(total/60)}</b>`;
-
- box.querySelectorAll('[data-remove]').forEach(button=>{
-  button.addEventListener('click',()=>{
-   downtimes.splice(Number(button.dataset.remove),1);
-   renderDowntimes();
-  });
- });
+ summary.innerHTML=`Всего записей: <b>${downtimes.length}</b><br>Общее время простоя: <b>${duration(total/60)}</b>`;
+ box.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{downtimes.splice(Number(b.dataset.remove),1);renderDowntimes();}));
 }
-
 function copyReport(){
- if(!downtimes.length){
-  alert('Сначала добавь хотя бы одну причину простоя.');
-  return;
- }
-
+ if(!downtimes.length){alert('Сначала добавь хотя бы одну причину простоя.');return;}
  const total=downtimes.reduce((s,d)=>s+d.minutes,0);
-
- const report=downtimes.map(d=>
-  `${d.code} — ${d.label}: ${d.description}. Время простоя: ${duration(d.minutes/60)}.`
- ).join('\n')+
- `\nИтого время простоя: ${duration(total/60)}.`;
-
- if(navigator.clipboard?.writeText){
-  navigator.clipboard.writeText(report)
-   .then(()=>alert('Отчёт скопирован.'))
-   .catch(()=>prompt('Скопируй отчёт:',report));
- }else{
-  prompt('Скопируй отчёт:',report);
- }
+ const report=downtimes.map(d=>`${d.code} — ${d.label}: ${d.description}. Время простоя: ${duration(d.minutes/60)}.`).join('\n')+`\nИтого время простоя: ${duration(total/60)}.`;
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(report).then(()=>alert('Отчёт скопирован.')).catch(()=>prompt('Скопируй отчёт:',report));
+ else prompt('Скопируй отчёт:',report);
 }
-
-// КНОПКИ
 $('calcPalletBtn').addEventListener('click',calculateOutput);
 $('calcTimeBtn').addEventListener('click',calculateTime);
 $('addDowntimeBtn').addEventListener('click',addDowntime);
-$('clearDowntimesBtn').addEventListener('click',()=>{
- downtimes=[];
- renderDowntimes();
-});
+$('clearDowntimesBtn').addEventListener('click',()=>{downtimes=[];renderDowntimes();});
 $('copyReportBtn').addEventListener('click',copyReport);
-
-$('downtimeCode').innerHTML=downtimeCodes.map(([code,label])=>
- `<option value="${code}">${code} — ${label}</option>`
-).join('');
-
+$('downtimeCode').innerHTML=downtimeCodes.map(([c,n])=>`<option value="${c}">${c} — ${n}</option>`).join('');
 $('downtimeCode').addEventListener('change',updatePresets);
 updatePresets();
 </script>
