@@ -279,14 +279,13 @@ textarea.field{resize:vertical;min-height:130px}
 <input class="field" id="perPallet" type="number" min="1" step="1" value="92000" inputmode="numeric">
 <label class="label" for="rowsPerPallet">Рядов в одной полной палете</label>
 <input class="field" id="rowsPerPallet" type="number" min="1" step="1" value="12" inputmode="numeric">
-<div class="label">3. Неполные палеты — укажи, сколько рядов фактически проехал на каждой</div>
-<div id="partialPalletRows"></div>
-<button class="secondary" id="addPartialPalletBtn" type="button">+ Добавить неполную палету</button>
+<label class="label" for="endRows">3. Проезженные ряды в конце смены (0–11)</label>
+<input class="field" id="endRows" type="number" min="0" max="11" step="1" value="0" inputmode="numeric">
 <button class="action" id="calcPalletBtn">Рассчитать выпуск</button>
 <div id="calcResult" class="result" aria-live="polite">
-Введи начальный остаток, количество полных палет и ряды на каждой неполной палете.
+Введи начальный остаток, количество полностью проеханных палет и ряды, проеханные в конце смены.
 </div>
-<p class="notice">Каждая привезённая палета начинается с нуля. Полностью проеханные палеты указывай только в поле «Полные палеты». Если палету довёл до полной, не добавляй её также в список неполных. Конечный остаток следующей смены не вводится и не вычитается. Начальный остаток учитывается отдельно.</p>
+<p class="notice">Порядок ввода строгий: 1) начальный остаток рядов на палете в начале смены; 2) количество палет, которые полностью проехал за смену; 3) ряды, проеханные на последней палете к концу смены. Если последнюю палету полностью проехал, добавь её в число полных палет, а в поле рядов в конце смены укажи 0. Не учитывай одну и ту же палету дважды. Остаток, который оставляешь следующей смене, отдельно не вводи и не вычитай.</p>
 </section>
 
 <section class="card">
@@ -332,38 +331,20 @@ function duration(hours){
  return (hours<0?'−':'')+Math.floor(mins/60)+' ч '+(mins%60)+' мин';
 }
 
-function addPartialPalletRow(value=''){
- const wrap=$('partialPalletRows');
- const row=document.createElement('div');
- row.className='grid partial-pallet-row';
- row.style.marginBottom='8px';
- const index=wrap.children.length+1;
- row.innerHTML=`<div><label class="label">Неполная палета №${index} — рядов</label><input class="field partial-pallet-input" type="number" min="0" step="1" value="${value}" inputmode="numeric" placeholder="Например, 7"></div><div style="display:flex;align-items:end"><button class="secondary remove-partial" type="button">Удалить</button></div>`;
- row.querySelector('.remove-partial').addEventListener('click',()=>{row.remove();renumberPartialRows();});
- wrap.appendChild(row);
-}
-function renumberPartialRows(){
- [...$('partialPalletRows').children].forEach((row,i)=>{const label=row.querySelector('label');if(label)label.textContent=`Неполная палета №${i+1} — рядов`;});
-}
 function calculateOutput(){
  const pallets=Number($('pallets').value);
  const perPallet=Number($('perPallet').value);
  const rowsPerPallet=Number($('rowsPerPallet').value);
  const startRows=Number($('startRows').value);
- const partialInputs=[...document.querySelectorAll('.partial-pallet-input')];
- const partialRows=partialInputs.map(input=>input.value.trim()===''?NaN:Number(input.value));
+ const endRows=Number($('endRows').value);
  if(!Number.isInteger(pallets)||pallets<0||!Number.isInteger(perPallet)||perPallet<=0||
-    !Number.isInteger(rowsPerPallet)||rowsPerPallet<=0||!Number.isInteger(startRows)||startRows<0||startRows>16){
-  alert('Проверь данные: количество полных палет — целое число от 0; начальный остаток — от 0 до 16 рядов.');
+    !Number.isInteger(rowsPerPallet)||rowsPerPallet<=0||!Number.isInteger(startRows)||startRows<0||startRows>16||
+    !Number.isInteger(endRows)||endRows<0||endRows>=rowsPerPallet){
+  alert(`Проверь данные: полные палеты — целое число от 0; начальный остаток — от 0 до 16 рядов; ряды в конце смены — от 0 до ${rowsPerPallet-1}. Если палета полностью проехана, добавь её в полные палеты.`);
   return;
  }
- if(partialRows.some(n=>!Number.isInteger(n)||n<0||n>=rowsPerPallet)){
-  alert(`Для каждой неполной палеты укажи целое число рядов от 0 до ${rowsPerPallet-1}. Если палета полностью проехана, перенеси её в количество полных палет.`);
-  return;
- }
- const sumPartial=partialRows.reduce((a,b)=>a+b,0);
  const fullRows=pallets*rowsPerPallet;
- const totalRows=startRows+fullRows+sumPartial;
+ const totalRows=startRows+fullRows+endRows;
  const labelsPerRow=perPallet/rowsPerPallet;
  const total=Math.round(totalRows*labelsPerRow);
  const equivalentFull=Math.floor(totalRows/rowsPerPallet);
@@ -372,7 +353,7 @@ function calculateOutput(){
  $('calcResult').innerHTML=
   `Начальный остаток: <b>+${fmt(startRows)}</b> рядов<br>`+
   `Полные палеты: <b>${fmt(pallets)}</b> × ${fmt(rowsPerPallet)} = ${fmt(fullRows)} рядов<br>`+
-  `Ряды на неполных палетах: <b>${fmt(sumPartial)}</b> (${partialRows.length} палет)<br>`+
+  `Проезженные ряды в конце смены: <b>+${fmt(endRows)}</b><br>`+
   `Выпуск за смену: <span class="big">${fmt(totalRows)}</span> рядов<br>`+
   `Эквивалент выпуска: <b>${fmt(total)}</b> этикеток<br>`+
   `Эквивалент палет: <b>${fmt(equivalentFull)}</b> полных палет + <b>${fmt(equivalentExtra)}</b> рядов`;
@@ -460,8 +441,6 @@ function copyReport(){
  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(report).then(()=>alert('Отчёт скопирован.')).catch(()=>prompt('Скопируй отчёт:',report));
  else prompt('Скопируй отчёт:',report);
 }
-addPartialPalletRow();
-$('addPartialPalletBtn').addEventListener('click',()=>addPartialPalletRow());
 $('calcPalletBtn').addEventListener('click',calculateOutput);
 $('calcTimeBtn').addEventListener('click',calculateTime);
 $('addDowntimeBtn').addEventListener('click',addDowntime);
