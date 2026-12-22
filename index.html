@@ -60,10 +60,12 @@
 <small>Время простоя, которое нужно расписать</small><div class="big" id="downtimeToSchedule">—</div>
 <div class="breakdown">
 <div class="row"><span>Расчётное время работы</span><strong id="runTime">—</strong></div>
-<div class="row"><span>Время простоя после округления вниз до 15 минут (для проверки)</span><strong id="roundedDowntime">—</strong></div>
+<div class="row"><span>Простой без округления</span><strong id="rawDowntime">—</strong></div>
+<div class="row"><span>Время работы после округления вниз до 15 минут</span><strong id="roundedDowntimeCheck">—</strong></div>
+
 <div class="row"><span>Выпуск за смену</span><strong id="downtimeLabels">—</strong></div>
 </div></div>
-<p class="hint">Формула: длительность смены − (выпуск этикеток ÷ скорость линии). Основное время простоя для оформления показывается точно. Дополнительно ниже отображается время после округления вниз до ближайших 15 минут — только для самопроверки. Если расчётное время работы превышает длительность смены, простой показывается как 0.</p>
+<p class="hint">Формула: сначала расчётное время работы округляется вниз до ближайших 15 минут, затем оно вычитается из длительности смены. Точный простой без округления показан отдельно для самопроверки.</p>
 </section>
 </main>
 <script>
@@ -85,7 +87,12 @@ function addPartial(value=0){partialCount++;const wrap=document.createElement('d
 function renumberPartials(){[...$('partials').children].forEach((el,i)=>{const n=i+1;el.querySelector('label').textContent='Неполная палета №'+n;el.querySelector('input').setAttribute('aria-label','Количество рядов в неполной палете №'+n)})}
 function calc(){const start=val('startRows'),end=val('endRows'),full=val('fullPallets'),r=Number($('rowsPerPallet').value)||0,l=Number($('labelsPerRow').value)||0;const partialValues=[...$('partials').querySelectorAll('input')].map(x=>{const n=Number(x.value);return Number.isFinite(n)&&n>=0?n:0});const partialTotal=partialValues.reduce((a,b)=>a+b,0),fullRows=full*r,total=start+end+fullRows+partialTotal,labels=total*l;$('vStart').textContent=fmt(start)+' рядов';$('vEnd').textContent=fmt(end)+' рядов';$('vFull').textContent=fmt(full)+' × '+fmt(r)+' = '+fmt(fullRows)+' рядов';$('vPartial').textContent=partialValues.map(fmt).join(' + ')+(partialValues.length?' = ':'')+fmt(partialTotal)+' рядов';$('totalRows').textContent=fmt(total);$('vPerRow').textContent=fmt(l);$('totalLabels').textContent=(r>0&&l>0?fmt(labels)+' этикеток':'Сначала настрой параметры продукта');
 const shift=Number($('shiftHours').value)||0,speed=Number($('lineSpeed').value)||0,run=speed>0?labels/speed:0,raw=Math.max(0,shift-run);
-$('runTime').textContent=fmtDuration(run);$('downtimeToSchedule').textContent=fmtDuration(raw);const rawMinutes=Math.max(0,Math.round(raw*60));const roundedMinutes=Math.floor(rawMinutes/15)*15;$('roundedDowntime').textContent=fmtDuration(roundedMinutes/60);$('downtimeLabels').textContent=fmt(labels)+' этикеток';}
+// Округляем вниз именно время работы до предыдущих 15 минут.
+const runMinutes=Math.max(0,Math.floor((run*60+1e-9)/15)*15);
+const roundedRunHours=runMinutes/60;
+// Время простоя для оформления — смена минус округлённое время работы.
+const downtimeToSchedule=Math.max(0,shift-roundedRunHours);
+$('runTime').textContent=fmtDuration(run);$('rawDowntime').textContent=fmtDuration(raw);$('roundedDowntimeCheck').textContent=fmtDuration(roundedRunHours);$('downtimeToSchedule').textContent=fmtDuration(downtimeToSchedule);$('downtimeLabels').textContent=fmt(labels)+' этикеток';}
 $('product').addEventListener('change',e=>{active=e.target.value;loadProduct()});$('saveProduct').addEventListener('click',()=>{if(saveCurrent())alert('Параметры продукта сохранены.')});$('addProduct').addEventListener('click',()=>{const name=prompt('Название нового продукта:');if(!name||!name.trim())return;const clean=name.trim();if(products[clean]){alert('Такой продукт уже есть.');active=clean;renderProducts();return}products[clean]={rowsPerPallet:0,labelsPerRow:0};active=clean;persist();renderProducts();alert('Продукт добавлен. Укажи его параметры: рядов в полной палете и этикеток в одном ряду.')});$('addPartial').addEventListener('click',()=>addPartial(0));['startRows','endRows','fullPallets','shiftHours','lineSpeed'].forEach(id=>$(id).addEventListener('input',calc));['rowsPerPallet','labelsPerRow'].forEach(id=>$(id).addEventListener('input',()=>{products[active][id]=Number($(id).value)||0;persist();calc()}));$('reset').addEventListener('click',()=>{['startRows','endRows','fullPallets'].forEach(id=>$(id).value=0);[...$('partials').querySelectorAll('input')].forEach(x=>x.value=0);calc()});
 // Три стартовые строки; можно добавлять и удалять любое количество.
 addPartial(12);addPartial(13);addPartial(5);renderProducts();calc();
