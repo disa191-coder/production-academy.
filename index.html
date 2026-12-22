@@ -189,21 +189,21 @@ input[type=number]{font-variant-numeric:tabular-nums}
 <h2>Данные за смену</h2>
 <div class="grid">
 <div class="field"><label for="shift-startRows">Оставили в начале смены, рядов</label><input id="shift-startRows" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
-<div class="field"><label for="shift-fullPallets">Полностью проехал палет</label><input id="shift-fullPallets" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
 <div class="field"><label for="shift-endRows">Проехал на последней палете, рядов</label><input id="shift-endRows" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
 </div>
-<div class="row"><span>Рядов в одной полной палете</span><strong id="shift-rowsPerPallet">—</strong></div>
+<div class="row"><span>Полные ряды из расчётов брака</span><strong id="shift-autoRows">0 рядов</strong></div>
+<div class="row"><span>Количество расчётов брака</span><strong id="shift-recordCount">0</strong></div>
 <div class="result" aria-live="polite">
 <small>Итого за смену</small><div class="big" id="shift-totalLabels">542 400 этикеток</div>
 <div class="breakdown">
 <div class="row"><span>Начальные оставленные ряды</span><strong id="shift-vStart">0 рядов</strong></div>
-<div class="row"><span>Полные палеты</span><strong id="shift-vFullPallets">0 палет</strong></div>
+<div class="row"><span>Полные ряды из первой вкладки</span><strong id="shift-vAuto">0 рядов</strong></div>
 <div class="row"><span>Ряды на последней палете</span><strong id="shift-vEnd">0 рядов</strong></div>
 <div class="row"><span>Всего рядов за смену</span><strong id="shift-totalRows">0</strong></div>
 <div class="row"><span>Этикеток в одном ряду</span><strong id="shift-vPerRow">4 800</strong></div>
 </div></div>
 <div class="actions"><button id="shift-reset" class="secondary">Очистить значения смены</button></div>
-<p class="hint">Формула: (начальные ряды + полные палеты × рядов в палете + ряды на последней палете) × этикеток в одном ряду. Брак в выпуск не включается.</p>
+<p class="hint">Формула: (начальные ряды + автоматически перенесённые полные ряды с первой вкладки + ряды на последней палете) × этикеток в одном ряду. Брак в выпуск не включается.</p>
 </section>
 <section class="card">
 <h2>Расчёт времени простоев</h2>
@@ -416,7 +416,7 @@ function renderHistory(){
   </div>`;
  }).join('');
 }
-window.getDefectShiftData=()=>{const p=active();const labelsPerRow=(Number(p.innerPerRow)||Number(p.perRow)||0)*(Number(p.perStack)||0);return {productName:p.name,labelsPerRow,rowsPerPallet:Number(p.rows)||0};};
+window.getDefectShiftData=()=>{const p=active();const history=p.history||[];const stacksPerRow=Number(p.innerPerRow)||Number(p.perRow)||0;const labelsPerRow=stacksPerRow*(Number(p.perStack)||0);const rows=stacksPerRow>0?history.reduce((sum,h)=>{const c=h.config||p;const perRow=Number(c.innerPerRow)||Number(c.perRow)||stacksPerRow;return sum+Math.floor((Number(h.stacks)||0)/perRow);},0):0;return {productName:p.name,labelsPerRow,rows,records:history.length};};
 function renderProductList(){
  const box=$('productList');
  box.innerHTML=products.map(p=>`<div class="product-row">
@@ -586,21 +586,22 @@ renderActiveProduct();
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:0});
 const fmtDuration=hours=>{const mins=Math.max(0,Math.round(hours*60));return Math.floor(mins/60)+' ч '+String(mins%60).padStart(2,'0')+' мин'};
-let linked={productName:'—',labelsPerRow:0,rowsPerPallet:0};
+let linked={productName:'—',labelsPerRow:0,rows:0,records:0};
 function val(id){const n=Number($(id).value);return Number.isFinite(n)&&n>=0?Math.floor(n):0}
 function syncFromDefect(){
  if(typeof window.getDefectShiftData==='function')linked=window.getDefectShiftData();
  $('shift-linkedProduct').textContent=linked.productName||'—';
  $('shift-labelsPerRow').textContent=fmt(linked.labelsPerRow);
- $('shift-rowsPerPallet').textContent=fmt(linked.rowsPerPallet)+' рядов';
+ $('shift-autoRows').textContent=fmt(linked.rows)+' рядов';
+ $('shift-recordCount').textContent=fmt(linked.records);
  calc();
 }
 function calc(){
- const start=val('shift-startRows'), fullPallets=val('shift-fullPallets'), end=val('shift-endRows');
- const rowsPerPallet=Number(linked.rowsPerPallet)||0, labelsPerRow=Number(linked.labelsPerRow)||0;
- const total=start+fullPallets*rowsPerPallet+end, labels=total*labelsPerRow;
+ const start=val('shift-startRows'), end=val('shift-endRows');
+ const autoRows=Number(linked.rows)||0, labelsPerRow=Number(linked.labelsPerRow)||0;
+ const total=start+autoRows+end, labels=total*labelsPerRow;
  $('shift-vStart').textContent=fmt(start)+' рядов';
- $('shift-vFullPallets').textContent=fmt(fullPallets)+' палет';
+ $('shift-vAuto').textContent=fmt(autoRows)+' рядов';
  $('shift-vEnd').textContent=fmt(end)+' рядов';
  $('shift-totalRows').textContent=fmt(total);
  $('shift-vPerRow').textContent=fmt(labelsPerRow);
@@ -615,8 +616,8 @@ function calc(){
  $('shift-downtimeToSchedule').textContent=fmtDuration(downtimeToSchedule);
  $('shift-downtimeLabels').textContent=fmt(labels)+' этикеток';
 }
-['shift-startRows','shift-fullPallets','shift-endRows','shift-shiftHours','shift-lineSpeed'].forEach(id=>$(id).addEventListener('input',calc));
-$('shift-reset').addEventListener('click',()=>{['shift-startRows','shift-fullPallets','shift-endRows'].forEach(id=>$(id).value=0);calc()});
+['shift-startRows','shift-endRows','shift-shiftHours','shift-lineSpeed'].forEach(id=>$(id).addEventListener('input',calc));
+$('shift-reset').addEventListener('click',()=>{['shift-startRows','shift-endRows'].forEach(id=>$(id).value=0);calc()});
 window.addEventListener('defect-history-updated',syncFromDefect);
 syncFromDefect();
 })();
