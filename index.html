@@ -184,7 +184,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 </section><section class="app-panel" id="panel-shift" hidden>
 <div class="eyebrow">Производственный учёт</div>
 <h1>Калькулятор выпуска за смену</h1>
-<p class="lead">Учитывай только полные ряды, фактически проеханные за смену. Данные о браке с первой вкладки сюда не поступают.</p>
+<p class="lead">Количество полных проеханных рядов автоматически переносится с первой вкладки. Брак здесь не учитывается.</p>
 <section class="card">
 <h2>Данные продукта</h2>
 <div class="row"><span>Продукт из калькулятора брака</span><strong id="shift-linkedProduct">—</strong></div>
@@ -423,7 +423,7 @@ function renderHistory(){
   </div>`;
  }).join('');
 }
-window.getDefectShiftData=()=>{const p=active();const labelsPerRow=(Number(p.innerPerRow)||Number(p.perRow)||0)*(Number(p.perStack)||0);return {productName:p.name,labelsPerRow};};
+window.getDefectShiftData=()=>{const p=active();const history=p.history||[];const labelsPerRow=(Number(p.innerPerRow)||Number(p.perRow)||0)*(Number(p.perStack)||0);const fullRows=history.reduce((sum,h)=>sum+(labelsPerRow>0?Math.floor((Number(h.labels)||0)/labelsPerRow):0),0);return {productName:p.name,labelsPerRow,fullRows,records:history.length};};
 function renderProductList(){
  const box=$('productList');
  box.innerHTML=products.map(p=>`<div class="product-row">
@@ -593,14 +593,15 @@ renderActiveProduct();
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:0});
 const fmtDuration=hours=>{const mins=Math.max(0,Math.round(hours*60));return Math.floor(mins/60)+' ч '+String(mins%60).padStart(2,'0')+' мин'};
-let linked={productName:'—',labelsPerRow:0};
+let linked={productName:'—',labelsPerRow:0,fullRows:0,records:0};
 function whole(id){const n=Number($(id).value);return Number.isFinite(n)&&n>=0?Math.floor(n):0}
-function syncProduct(){if(typeof window.getDefectShiftData==='function')linked=window.getDefectShiftData();$('shift-linkedProduct').textContent=linked.productName||'—';$('shift-labelsPerRow').textContent=fmt(linked.labelsPerRow);calc()}
+function syncProduct(){if(typeof window.getDefectShiftData==='function')linked=window.getDefectShiftData();$('shift-linkedProduct').textContent=linked.productName||'—';$('shift-labelsPerRow').textContent=fmt(linked.labelsPerRow);$('shift-autoRows').textContent=fmt(linked.fullRows)+' рядов';calc()}
 function calc(){
- const start=whole('shift-startRows'),end=whole('shift-endRows'),labelsPerRow=Number(linked.labelsPerRow)||0;
- const total=start+end,labels=total*labelsPerRow;
+ const start=whole('shift-startRows'),end=whole('shift-endRows'),autoRows=Number(linked.fullRows)||0,labelsPerRow=Number(linked.labelsPerRow)||0;
+ const total=start+autoRows+end,labels=total*labelsPerRow;
  $('shift-vStart').textContent=fmt(start)+' рядов';
  $('shift-vEnd').textContent=fmt(end)+' рядов';
+ $('shift-vAuto').textContent=fmt(autoRows)+' рядов';
  $('shift-totalRows').textContent=fmt(total);
  $('shift-vPerRow').textContent=fmt(labelsPerRow);
  $('shift-totalLabels').textContent=labelsPerRow>0?fmt(labels)+' этикеток':'Выбери продукт на вкладке «Расчёт брака»';
@@ -615,6 +616,7 @@ function calc(){
 ['shift-startRows','shift-endRows'].forEach(id=>$(id).addEventListener('input',()=>{if($(id).value!=='')$(id).value=String(whole(id));calc()}));
 ['shift-shiftHours','shift-lineSpeed'].forEach(id=>$(id).addEventListener('input',calc));
 $('shift-reset').addEventListener('click',()=>{['shift-startRows','shift-endRows'].forEach(id=>$(id).value=0);calc()});
+window.addEventListener('defect-history-updated',syncProduct);
 window.addEventListener('product-profile-updated',syncProduct);
 syncProduct();
 })();
